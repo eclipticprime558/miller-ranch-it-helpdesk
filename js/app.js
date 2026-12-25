@@ -135,28 +135,13 @@ async function sendNotification(ticket) {
         return;
     }
 
-    const priorityLevel = {
-        'low':      '2',
-        'medium':   '3',
-        'high':     '4',
-        'critical': '5',
-    }[ticket.priority] ?? '3';
+    const body = buildMessageBody(ticket);
 
-    const title = `Ticket ${ticket.id} — ${ticket.priorityLabel.split('\u2014')[0].trim()}`;
-    const body  = buildMessageBody(ticket);
-
-    const response = await fetch('https://ntfy.sh/', {
+    // Simple CORS request — plain text body, topic in URL, no custom headers.
+    // This requires no preflight and is the most browser-compatible approach.
+    const response = await fetch(`https://ntfy.sh/${topic}`, {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            topic:    topic,
-            title:    title,
-            message:  body,
-            priority: parseInt(priorityLevel, 10),
-            tags:     ['computer', 'bell'],
-        }),
+        body,
     });
 
     if (!response.ok) {
