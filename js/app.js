@@ -144,15 +144,18 @@ async function sendNotification(ticket) {
     const title = `Ticket ${ticket.id} — ${ticket.priorityLabel.split('\u2014')[0].trim()}`;
     const body  = buildMessageBody(ticket);
 
-    const response = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+    const response = await fetch('https://ntfy.sh/', {
         method: 'POST',
         headers: {
-            'Content-Type': 'text/plain; charset=utf-8',
-            'Title':        title,
-            'Priority':     priorityLevel,
-            'Tags':         'computer,bell',
+            'Content-Type': 'application/json',
         },
-        body,
+        body: JSON.stringify({
+            topic:    topic,
+            title:    title,
+            message:  body,
+            priority: parseInt(priorityLevel, 10),
+            tags:     ['computer', 'bell'],
+        }),
     });
 
     if (!response.ok) {
