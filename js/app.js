@@ -55,15 +55,16 @@ async function handleSubmit(e) {
     const ticket = buildTicket(form);
 
     setSubmitting(true);
+    clearBanner();
 
     try {
         await sendNotification(ticket);
+        showSuccess(ticket);
     } catch (err) {
-        // Don't block the user — log the failure and move on.
         console.error('[Family IT] Notification error:', err);
+        setSubmitting(false);
+        showBanner('Notification failed: ' + err.message + ' — open browser DevTools (F12) Console for details.');
     }
-
-    showSuccess(ticket);
 }
 
 /* ============================================================
@@ -218,6 +219,34 @@ function resetForm() {
 
 // Expose resetForm globally (called from inline onclick in HTML)
 window.resetForm = resetForm;
+
+/* ============================================================
+   Error Banner
+   ============================================================ */
+
+function showBanner(msg) {
+    let banner = document.getElementById('notifyBanner');
+    if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'notifyBanner';
+        banner.style.cssText = [
+            'position:fixed', 'bottom:1.5rem', 'left:50%',
+            'transform:translateX(-50%)', 'max-width:600px', 'width:calc(100% - 2rem)',
+            'background:#7f1d1d', 'color:#fecaca', 'font-size:0.82rem',
+            'padding:0.9rem 1.1rem', 'border-radius:8px',
+            'box-shadow:0 4px 20px rgba(0,0,0,0.4)', 'z-index:200',
+            'white-space:pre-wrap', 'line-height:1.5'
+        ].join(';');
+        document.body.appendChild(banner);
+    }
+    banner.textContent = msg;
+    banner.style.display = 'block';
+}
+
+function clearBanner() {
+    const banner = document.getElementById('notifyBanner');
+    if (banner) banner.style.display = 'none';
+}
 
 /* ============================================================
    Helpers
