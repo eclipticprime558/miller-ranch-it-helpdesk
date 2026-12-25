@@ -10,19 +10,19 @@
 const CONFIG = {
 
     // --------------------------------------------------------
-    // ntfy.sh push notification topic.
+    // Discord webhook URL.
     //
-    // 1. Pick any unique topic name (think of it like a password —
-    //    make it something hard to guess, e.g. "familyit-smith-x7q2").
-    // 2. Replace the value below with your chosen topic.
-    // 3. On your phone, install the free "ntfy" app and
-    //    subscribe to the same topic name.
-    // 4. That's it — every ticket submission sends a push
-    //    notification straight to your phone.
+    // 1. In Discord, open a server you own (or create one).
+    // 2. Right-click a channel → Edit Channel → Integrations → Webhooks → New Webhook.
+    // 3. Copy the webhook URL and paste it below.
+    // 4. Install Discord on your phone and enable notifications for that channel.
+    //
+    // Every ticket submission will post a formatted message to that channel
+    // and ping your phone instantly.
     //
     // See README.md for the full walkthrough.
     // --------------------------------------------------------
-    ntfyTopic: 'miller-ranch-it-x7q2',
+    discordWebhook: 'PASTE_YOUR_DISCORD_WEBHOOK_URL_HERE',
 
     // Your name, shown to whoever submits the ticket.
     techName: 'Miller Ranch IT',
@@ -125,52 +125,59 @@ function buildTicket(form) {
    ============================================================ */
 
 async function sendNotification(ticket) {
-    const topic = CONFIG.ntfyTopic;
+    const webhook = CONFIG.discordWebhook;
 
-    if (!topic || topic === 'family-it-CHANGE-THIS') {
-        console.warn(
-            '[Family IT] ntfy topic not configured. ' +
-            'Set CONFIG.ntfyTopic in js/app.js and follow README.md.'
-        );
+    if (!webhook || webhook === 'PASTE_YOUR_DISCORD_WEBHOOK_URL_HERE') {
+        console.warn('[Family IT] Discord webhook not configured. See README.md.');
         return;
     }
 
-    const body = buildMessageBody(ticket);
+    const priorityColors = {
+        low:      0x16a34a,  // green
+        medium:   0xd97706,  // amber
+        high:     0xea580c,  // orange
+        critical: 0xdc2626,  // red
+    };
 
-    // Simple CORS request — plain text body, topic in URL, no custom headers.
-    // This requires no preflight and is the most browser-compatible approach.
-    const response = await fetch(`https://ntfy.sh/${topic}`, {
+    const payload = {
+        username: 'Miller Ranch IT Help Desk',
+        embeds: [{
+            title: `New Support Ticket — ${ticket.id}`,
+            color: priorityColors[ticket.priority] ?? 0x1a56db,
+            fields: [
+                { name: 'From',         value: ticket.name || 'Unknown',          inline: true  },
+                { name: 'Phone',        value: ticket.phone || 'Not provided',     inline: true  },
+                { name: 'Priority',     value: ticket.priorityLabel,               inline: true  },
+                { name: 'Issue',        value: ticket.category,                    inline: false },
+                { name: 'Device',       value: ticket.device || 'Not specified',   inline: true  },
+                { name: 'Started',      value: ticket.startedWhen,                 inline: true  },
+                { name: 'Callback',     value: ticket.callback,                    inline: true  },
+                { name: 'Description',  value: ticket.description,                 inline: false },
+                { name: 'Pre-flight',   value: buildChecklist(ticket),             inline: false },
+            ],
+            footer: { text: `Submitted ${ticket.timestamp}` },
+        }],
+    };
+
+    const response = await fetch(webhook, {
         method: 'POST',
-        body,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
     });
 
     if (!response.ok) {
-        throw new Error(`ntfy.sh responded with ${response.status}`);
+        throw new Error(`Discord responded with ${response.status}`);
     }
 }
 
-function buildMessageBody(t) {
-    const checklist = [
-        t.restarted ? 'Restarted: yes' : 'Restarted: no',
-        t.pluggedIn  ? 'Checked cables: yes' : 'Checked cables: no',
-        t.googled    ? 'Googled first: yes'  : 'Googled first: no',
-    ].join(' | ');
-
-    const lines = [
-        `From: ${t.name}${t.phone ? '  |  Call: ' + t.phone : ''}`,
-        `Issue: ${t.category}`,
-        t.device ? `Device: ${t.device}` : null,
-        `Started: ${t.startedWhen}`,
-        `Callback: ${t.callback}`,
-        '',
-        t.description,
-        '',
-        checklist,
-        `Submitted: ${t.timestamp}`,
-    ];
-
-    return lines.filter(l => l !== null).join('\n');
+function buildChecklist(t) {
+    return [
+        t.restarted ? '✅ Restarted'        : '❌ Not restarted',
+        t.pluggedIn  ? '✅ Checked cables'   : '❌ Cables not checked',
+        t.googled    ? '✅ Googled first'    : '❌ Did not Google it',
+    ].join('  ·  ');
 }
+
 
 /* ============================================================
    UI State
