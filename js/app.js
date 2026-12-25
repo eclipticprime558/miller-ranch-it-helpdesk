@@ -28,7 +28,7 @@ const CONFIG = {
     techName: 'Miller Ranch IT',
 
     // Default value pre-filled in the "Your Name" field.
-    defaultRequester: 'Dad',
+    defaultRequester: '',
 
 };
 
