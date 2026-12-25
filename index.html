@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Miller Ranch IT Help Desk | Submit a Ticket</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container">
+            <div class="header-inner">
+                <div class="logo">
+                    <span class="logo-icon" aria-hidden="true">&#128187;</span>
+                    <div>
+                        <div class="logo-title">Miller Ranch IT Help Desk</div>
+                        <div class="logo-sub">We fix things. Eventually.</div>
+                    </div>
+                </div>
+                <div class="header-status">
+                    <span class="pulse-dot" aria-hidden="true"></span>
+                    <span>Support Online</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="notice-bar">
+        <div class="container">
+            Holiday Hours: Available 24/7, though response times may vary based on football game schedules and nap availability.
+        </div>
+    </div>
+
+    <main class="container main-layout">
+
+        <!-- LEFT: Ticket Form -->
+        <section class="form-col">
+            <div class="card">
+                <div class="card-header">
+                    <h1>Submit a Support Ticket</h1>
+                    <p>Please describe your technical emergency below. All tickets are taken seriously. Some more than others.</p>
+                </div>
+
+                <form id="ticketForm" novalidate>
+
+                    <fieldset>
+                        <legend>Who Are You?</legend>
+
+                        <div class="field">
+                            <label for="name">Your Name</label>
+                            <input type="text" id="name" name="name" autocomplete="name" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="phone">
+                                Your Phone Number
+                                <span class="label-hint">(so I can call you back)</span>
+                            </label>
+                            <input type="tel" id="phone" name="phone" autocomplete="tel"
+                                   placeholder="The one you use to call me at 11pm">
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>What's On Fire?</legend>
+
+                        <div class="field">
+                            <label for="category">Issue Category</label>
+                            <select id="category" name="category" required>
+                                <option value="">-- Select your crisis --</option>
+                                <option value="internet">The internet is broken (it's probably not)</option>
+                                <option value="wifi">WiFi won't connect</option>
+                                <option value="slow">Computer is running slow</option>
+                                <option value="printer">Printer issues (the absolute worst)</option>
+                                <option value="email">Can't access email</option>
+                                <option value="password">Forgot my password (again)</option>
+                                <option value="virus">I think I have a virus</option>
+                                <option value="update">Updates I accidentally declined for 6 months</option>
+                                <option value="phone">Phone won't do the thing</option>
+                                <option value="tv">TV / streaming / remote issue</option>
+                                <option value="scam">Suspicious popup / possible scam</option>
+                                <option value="other">Something I genuinely cannot describe</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="priority">Priority Level</label>
+                            <select id="priority" name="priority" required>
+                                <option value="">-- How urgent is this, really? --</option>
+                                <option value="low">Low — It can wait (whenever you're free)</option>
+                                <option value="medium">Medium — Today would be nice</option>
+                                <option value="high">High — I can't work around this</option>
+                                <option value="critical">DEFCON 1 — I am calling every 5 minutes</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="device">Device / System Affected</label>
+                            <input type="text" id="device" name="device"
+                                   placeholder="e.g. the laptop, the black box by the TV, the iPad...">
+                        </div>
+
+                        <div class="field">
+                            <label for="description">Describe the Problem</label>
+                            <textarea id="description" name="description" rows="5"
+                                      placeholder="Tell me everything. Don't hold back. Even the part where you clicked the popup." required></textarea>
+                        </div>
+
+                        <div class="field">
+                            <label for="startedWhen">When Did This Start?</label>
+                            <select id="startedWhen" name="startedWhen">
+                                <option value="just-now">Just now</option>
+                                <option value="today">Today</option>
+                                <option value="yesterday">Yesterday</option>
+                                <option value="this-week">This past week</option>
+                                <option value="this-month">This month</option>
+                                <option value="a-while">Honestly, a while (months?)</option>
+                                <option value="unknown">I have absolutely no idea</option>
+                            </select>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Pre-Flight Checklist</legend>
+                        <p class="fieldset-note">Please confirm before submitting. I will ask.</p>
+
+                        <div class="checks">
+                            <label class="check-item">
+                                <input type="checkbox" name="restarted" id="restarted">
+                                <span>I have tried turning it off and on again</span>
+                            </label>
+                            <label class="check-item">
+                                <input type="checkbox" name="pluggedIn" id="pluggedIn">
+                                <span>I confirmed it is plugged in</span>
+                            </label>
+                            <label class="check-item">
+                                <input type="checkbox" name="googled" id="googled">
+                                <span>I tried Googling it first</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Callback Preference</legend>
+                        <div class="field">
+                            <label for="callback">Best Time to Reach You</label>
+                            <select id="callback" name="callback">
+                                <option value="anytime">Anytime is fine</option>
+                                <option value="morning">Morning (before noon)</option>
+                                <option value="afternoon">Afternoon (noon–5pm)</option>
+                                <option value="evening">Evening (5pm–9pm)</option>
+                                <option value="asap">As soon as possible — this is urgent</option>
+                            </select>
+                        </div>
+                    </fieldset>
+
+                    <div class="submit-row">
+                        <button type="submit" class="btn-primary" id="submitBtn">
+                            <span class="btn-label">Submit Ticket</span>
+                            <span class="btn-spinner" aria-hidden="true" style="display:none">Sending&hellip;</span>
+                        </button>
+                        <p class="submit-disclaimer">
+                            By submitting this ticket you agree that the resolution may or may not involve
+                            turning it off and on again.
+                        </p>
+                    </div>
+
+                </form>
+            </div>
+        </section>
+
+        <!-- RIGHT: Sidebar -->
+        <aside class="sidebar-col">
+
+            <div class="card">
+                <h2 class="card-title">Response Times</h2>
+                <div class="sla-list">
+                    <div class="sla-row">
+                        <span class="badge badge-critical">DEFCON 1</span>
+                        <span class="sla-desc">After finishing my coffee</span>
+                    </div>
+                    <div class="sla-row">
+                        <span class="badge badge-high">High</span>
+                        <span class="sla-desc">Within the hour (probably)</span>
+                    </div>
+                    <div class="sla-row">
+                        <span class="badge badge-medium">Medium</span>
+                        <span class="sla-desc">Today or tomorrow</span>
+                    </div>
+                    <div class="sla-row">
+                        <span class="badge badge-low">Low</span>
+                        <span class="sla-desc">When I remember</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Self-Service Tips</h2>
+                <ul class="tip-list">
+                    <li>Turn it off and on again (80% success rate, no joke)</li>
+                    <li>Check that the cable is plugged in both ends</li>
+                    <li>Make sure WiFi is enabled on the device itself</li>
+                    <li>Close and reopen the browser or app</li>
+                    <li>Check if Windows/Mac updates are pending</li>
+                    <li>If all else fails — submit a ticket above</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">System Status</h2>
+                <div class="status-list">
+                    <div class="status-row">
+                        <span>Home Network</span>
+                        <span class="status-pill status-unknown">Unknown</span>
+                    </div>
+                    <div class="status-row">
+                        <span>Main Computer</span>
+                        <span class="status-pill status-unknown">Unknown</span>
+                    </div>
+                    <div class="status-row">
+                        <span>The Printer</span>
+                        <span class="status-pill status-down">Probably Offline</span>
+                    </div>
+                    <div class="status-row">
+                        <span>IT Support (Me)</span>
+                        <span class="status-pill status-up">Online</span>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+
+    </main>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-box">
+            <div class="modal-icon" aria-hidden="true">&#10003;</div>
+            <h2 id="modalTitle">Ticket Submitted</h2>
+            <p id="modalTicketId" class="modal-ticket-id"></p>
+            <p class="modal-body">
+                Your request has been received and your personal IT support technician has been notified.
+                We will be in touch shortly.
+            </p>
+            <p class="modal-warning">
+                In the meantime, please do not click any popups that say
+                "Your computer is infected — call this number immediately."
+            </p>
+            <button class="btn-primary" onclick="resetForm()">Submit Another Ticket</button>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>Miller Ranch IT Help Desk &mdash; Available 24/7 (response times may vary)</p>
+            <p class="footer-sub">No issue too small. No call too late. Made with love and mild exasperation.</p>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+
+</body>
+</html>
