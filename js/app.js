@@ -140,6 +140,8 @@ async function sendNotification(ticket) {
     };
 
     const payload = {
+        content: '@everyone New support ticket submitted!',
+        allowed_mentions: { parse: ['everyone'] },
         username: 'Miller Ranch IT Help Desk',
         embeds: [{
             title: `New Support Ticket — ${ticket.id}`,
