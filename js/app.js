@@ -22,7 +22,7 @@ const CONFIG = {
     //
     // See README.md for the full walkthrough.
     // --------------------------------------------------------
-    discordWebhook: 'PASTE_YOUR_DISCORD_WEBHOOK_URL_HERE',
+    discordWebhook: 'https://discord.com/api/webhooks/1585913363714547722/2UbJCyOl4sWBBvlWuO_0DO0e_Oso0Jjj_fTVPe4vjLHOdLooSuP88SlG0v7HTflScV8b',
 
     // Your name, shown to whoever submits the ticket.
     techName: 'Miller Ranch IT',
