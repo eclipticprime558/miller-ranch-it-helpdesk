@@ -22,7 +22,7 @@ const CONFIG = {
     //
     // See README.md for the full walkthrough.
     // --------------------------------------------------------
-    ntfyTopic: 'family-it-CHANGE-THIS',
+    ntfyTopic: 'miller-ranch-it-x7q2',
 
     // Your name, shown to whoever submits the ticket.
     techName: 'Miller Ranch IT',
