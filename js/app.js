@@ -2,27 +2,25 @@
    Family IT Helpdesk — app.js
    ============================================================
 
-   SETUP: Edit the CONFIG block below, then see README.md
-   for instructions on setting up phone notifications.
+   SETUP: Set workerUrl below to your deployed Cloudflare Worker URL.
+   See helpdesk-worker/README.md for full deployment instructions.
+
+   Also replace YOUR_TURNSTILE_SITEKEY_HERE in index.html with
+   the Site Key from your Cloudflare Turnstile widget.
 
    ============================================================ */
 
 const CONFIG = {
 
     // --------------------------------------------------------
-    // Discord webhook URL.
+    // Cloudflare Worker URL.
     //
-    // 1. In Discord, open a server you own (or create one).
-    // 2. Right-click a channel → Edit Channel → Integrations → Webhooks → New Webhook.
-    // 3. Copy the webhook URL and paste it below.
-    // 4. Install Discord on your phone and enable notifications for that channel.
+    // Deploy the helpdesk-worker project, then paste the URL
+    // printed by `wrangler deploy` here.
     //
-    // Every ticket submission will post a formatted message to that channel
-    // and ping your phone instantly.
-    //
-    // See README.md for the full walkthrough.
+    // Example: 'https://helpdesk-worker.yourname.workers.dev'
     // --------------------------------------------------------
-    discordWebhook: 'https://discord.com/api/webhooks/1585913363714547722/2UbJCyOl4sWBBvlWuO_0DO0e_Oso0Jjj_fTVPe4vjLHOdLooSuP88SlG0v7HTflScV8b',
+    workerUrl: 'REPLACE_WITH_WORKER_URL',
 
     // Your name, shown to whoever submits the ticket.
     techName: 'Miller Ranch IT',
@@ -30,6 +28,17 @@ const CONFIG = {
     // Default value pre-filled in the "Your Name" field.
     defaultRequester: '',
 
+};
+
+/* ============================================================
+   Turnstile token — populated by the widget callback
+   ============================================================ */
+
+let _turnstileToken = '';
+
+// Called automatically by the Turnstile widget when the user passes.
+window.onTurnstileSuccess = function (token) {
+    _turnstileToken = token;
 };
 
 /* ============================================================
@@ -52,18 +61,23 @@ async function handleSubmit(e) {
 
     if (!validateForm(form)) return;
 
+    if (!_turnstileToken) {
+        showBanner('Please complete the CAPTCHA verification before submitting.');
+        return;
+    }
+
     const ticket = buildTicket(form);
 
     setSubmitting(true);
     clearBanner();
 
     try {
-        await sendNotification(ticket);
+        await sendToWorker(ticket);
         showSuccess(ticket);
     } catch (err) {
-        console.error('[Family IT] Notification error:', err);
+        console.error('[Miller Ranch IT] Submission error:', err);
         setSubmitting(false);
-        showBanner('Notification failed: ' + err.message + ' — open browser DevTools (F12) Console for details.');
+        showBanner(err.message || 'Submission failed — please try again.');
     }
 }
 
@@ -103,94 +117,67 @@ function buildTicket(form) {
     const checked = id => get(id)?.checked ?? false;
 
     return {
-        id:          generateId(),
-        timestamp:   formatTimestamp(),
-        name:        val('name'),
-        phone:       val('phone'),
-        category:    text('category'),
-        priority:    val('priority'),
+        id:            generateId(),
+        timestamp:     formatTimestamp(),
+        name:          val('name'),
+        phone:         val('phone'),
+        category:      text('category'),
+        priority:      val('priority'),
         priorityLabel: text('priority'),
-        device:      val('device'),
-        description: val('description'),
-        startedWhen: text('startedWhen'),
-        restarted:   checked('restarted'),
-        pluggedIn:   checked('pluggedIn'),
-        googled:     checked('googled'),
-        callback:    text('callback'),
+        device:        val('device'),
+        description:   val('description'),
+        startedWhen:   text('startedWhen'),
+        restarted:     checked('restarted'),
+        pluggedIn:     checked('pluggedIn'),
+        googled:       checked('googled'),
+        callback:      text('callback'),
     };
 }
 
 /* ============================================================
-   Send Notification via ntfy.sh
+   Send to Cloudflare Worker
    ============================================================ */
 
-async function sendNotification(ticket) {
-    const webhook = CONFIG.discordWebhook;
+async function sendToWorker(ticket) {
+    const url = CONFIG.workerUrl;
 
-    if (!webhook || webhook === 'PASTE_YOUR_DISCORD_WEBHOOK_URL_HERE') {
-        console.warn('[Family IT] Discord webhook not configured. See README.md.');
-        return;
+    if (!url || url === 'REPLACE_WITH_WORKER_URL') {
+        throw new Error('Worker URL not configured. See README.md in helpdesk-worker.');
     }
 
-    const priorityColors = {
-        low:      0x16a34a,  // green
-        medium:   0xd97706,  // amber
-        high:     0xea580c,  // orange
-        critical: 0xdc2626,  // red
-    };
-
-    const payload = {
-        content: '@everyone New support ticket submitted!',
-        allowed_mentions: { parse: ['everyone'] },
-        username: 'Miller Ranch IT Help Desk',
-        embeds: [{
-            title: `New Support Ticket — ${ticket.id}`,
-            color: priorityColors[ticket.priority] ?? 0x1a56db,
-            fields: [
-                { name: 'From',         value: ticket.name || 'Unknown',          inline: true  },
-                { name: 'Phone',        value: ticket.phone || 'Not provided',     inline: true  },
-                { name: 'Priority',     value: ticket.priorityLabel,               inline: true  },
-                { name: 'Issue',        value: ticket.category,                    inline: false },
-                { name: 'Device',       value: ticket.device || 'Not specified',   inline: true  },
-                { name: 'Started',      value: ticket.startedWhen,                 inline: true  },
-                { name: 'Callback',     value: ticket.callback,                    inline: true  },
-                { name: 'Description',  value: ticket.description,                 inline: false },
-                { name: 'Pre-flight',   value: buildChecklist(ticket),             inline: false },
-            ],
-            footer: { text: `Submitted ${ticket.timestamp}` },
-        }],
-    };
-
-    const response = await fetch(webhook, {
-        method: 'POST',
+    const response = await fetch(url, {
+        method:  'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body:    JSON.stringify({ ...ticket, turnstileToken: _turnstileToken }),
     });
 
-    if (!response.ok) {
-        throw new Error(`Discord responded with ${response.status}`);
+    let result;
+    try {
+        result = await response.json();
+    } catch {
+        throw new Error(`Server error (${response.status}). Please try again.`);
     }
-}
 
-function buildChecklist(t) {
-    return [
-        t.restarted ? '✅ Restarted'        : '❌ Not restarted',
-        t.pluggedIn  ? '✅ Checked cables'   : '❌ Cables not checked',
-        t.googled    ? '✅ Googled first'    : '❌ Did not Google it',
-    ].join('  ·  ');
-}
+    if (!result.ok) {
+        // Reset the Turnstile widget so the user can get a fresh token.
+        if (window.turnstile) window.turnstile.reset('#turnstile-widget');
+        _turnstileToken = '';
+        throw new Error(result.error || `Server error (${response.status}).`);
+    }
 
+    _turnstileToken = '';
+}
 
 /* ============================================================
    UI State
    ============================================================ */
 
 function setSubmitting(submitting) {
-    const btn      = document.getElementById('submitBtn');
-    const label    = btn.querySelector('.btn-label');
-    const spinner  = btn.querySelector('.btn-spinner');
+    const btn     = document.getElementById('submitBtn');
+    const label   = btn.querySelector('.btn-label');
+    const spinner = btn.querySelector('.btn-spinner');
 
-    btn.disabled       = submitting;
+    btn.disabled          = submitting;
     label.style.display   = submitting ? 'none'   : '';
     spinner.style.display = submitting ? 'inline' : 'none';
 }
@@ -205,13 +192,17 @@ function resetForm() {
     document.getElementById('ticketForm').reset();
     document.getElementById('name').value = CONFIG.defaultRequester;
 
-    // Clear any validation styling
+    // Clear any validation styling.
     document.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+
+    // Reset Turnstile so the next submission needs a fresh solve.
+    if (window.turnstile) window.turnstile.reset('#turnstile-widget');
+    _turnstileToken = '';
 
     setSubmitting(false);
 }
 
-// Expose resetForm globally (called from inline onclick in HTML)
+// Expose resetForm globally (called from inline onclick in HTML).
 window.resetForm = resetForm;
 
 /* ============================================================
